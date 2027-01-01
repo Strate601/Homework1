@@ -1,0 +1,172 @@
+---
+title: "R Notebook - Explanation of Old Syntax"
+output: html_notebook
+---
+
+# R Notebook - Explanation of Old Syntax
+
+Cleans the current R environment before beginning
+
+```{r}
+rm(list = ls())
+```
+
+Reads data from GitHub and assigns it to FileName variable
+
+```{r}
+FileName="https://raw.githubusercontent.com/Strate601/Homework1/main/FSI-2023-DOWNLOAD.xlsx"
+```
+
+Installs and enables 'rio' package
+
+```{r}
+install.packages('rio')
+library(rio)
+```
+
+Imports data and assigns it as dataset 'fragility23' in R
+
+```{r}
+fragility23=rio::import(file = FileName)
+```
+
+Inspects column names of dataset
+
+```{r}
+names(x = fragility23)
+```
+
+Inspects data types of dataset
+
+```{r}
+str(object = fragility23)
+```
+
+Indexes the first 10 rows of dataset
+
+```{r}
+head(x = fragility23,10)
+```
+
+Indexes the last 10 rows of dataset
+
+```{r}
+tail(fragility23,10)
+```
+
+Find column names that match text in pattern
+
+```{r}
+grep(pattern = "Cou|S1|P1|E2|otal",
+     x = names(fragility23),
+     fixed = F,value = T)
+```
+
+Stores matching columns in object 'keep'
+
+```{r}
+keep=grep("Country|S1|P1|E2|Total",
+          names(fragility23),
+          fixed = F,
+          value = T)
+```
+
+Creates new dataset 'frag23_sub' which contains only selected columns
+
+```{r}
+frag23_sub=fragility23[,keep]
+```
+
+Renames columns 3-5 of sub dataset
+
+```{r}
+names(frag23_sub)[3:5]=c("S1","E2", "P1")
+```
+
+Returns the 10 countries with the highest E2, the first line returning the entry's entire row and the second only returning the entry's name
+
+```{r}
+tail(frag23_sub[order(x=-frag23_sub$E2),],10)
+tail(frag23_sub[order(x=-frag23_sub$E2),'Country'],10)
+```
+
+Returns summary statistics of sub dataset
+
+```{r}
+summary(object = frag23_sub)
+```
+
+Calculates value of the 75th percentile of 'Total' column of sub dataset
+
+```{r}
+q3_Total=quantile(x = frag23_sub$Total, 
+                  probs = 0.75, 
+                  na.rm = TRUE)
+```
+
+Calculates correlation matrix between quantitative variables, excludes qualitative variables
+
+```{r}
+cor(x=frag23_sub[,-c(1,2)])
+```
+
+Enables 'corrtable' package, calculates formatted correlation matrix between quantitative variables
+
+```{r}
+library(corrtable)
+corrtable::correlation_matrix(df = frag23_sub[,-c(1,2)])
+```
+
+Runs a linear regression with S1 as the dependent variable and P1 and E2 as the predictors
+
+```{r}
+lm(S1~P1+E2,data=frag23_sub)
+model <- lm(S1 ~ P1 + E2, data = frag23_sub)
+summary(model)
+```
+
+Creates a histogram for P1 variable
+
+```{r}
+hist(x = frag23_sub$P1)
+```
+
+Creates scatterplot displaying relationship between S1 and E2 variables
+
+```{r}
+plot(x=frag23_sub$S1, y=frag23_sub$E2)
+```
+
+Checks how each country's 'Total' column compares to previous 75th percentile calculation and stores the boolean results in a new column 'worstQt'
+
+```{r}
+frag23_sub$Total>=q3_Total
+frag23_sub$worstQt=frag23_sub$Total>=q3_Total
+```
+
+Creates scatterplot displaying relationship between S1 and E2 variables, with 'worstQt' color coding their classification
+
+```{r}
+plot(frag23_sub$S1, 
+     frag23_sub$E2,pch=20,
+     col = as.factor(frag23_sub$worstQt))
+```
+
+Enables 'sjPlot' package, generates visual plot of regression model
+
+```{r}
+library(sjPlot)
+plot_models(model)
+```
+
+Saves 'fragility23' dataset as an RDS file
+
+```{r}
+saveRDS(fragility23,file = "fragility23.rds")
+```
+
+Reads the RDS file and saves it as new object in R
+
+```{r}
+rdsfile=readRDS("fragility23.rds")
+```

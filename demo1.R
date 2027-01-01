@@ -5,9 +5,9 @@ rm(list = ls())
 # GET THE DATA ----
 
 ## do we need a "path"?
-FileName="FSI-2023-DOWNLOAD.xlsx" ## file name or location
+FileName="https://raw.githubusercontent.com/Strate601/Homework1/main/FSI-2023-DOWNLOAD.xlsx" ## file name or location
 
-# install.packages('rio') ## package needed
+install.packages('rio') ## package needed
 library(rio) # package enabled
 fragility23=rio::import(file = FileName) #R object 'fragility23'
 
