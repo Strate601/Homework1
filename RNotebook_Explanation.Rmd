@@ -11,7 +11,7 @@ Reads data from GitHub and assigns it to FileName variable
 FileName="https://raw.githubusercontent.com/Strate601/Homework1/main/FSI-2023-DOWNLOAD.xlsx"
 ```
 
-Installs and enables 'rio' package
+Enables 'rio' package
 
 ```{r}
 library(rio)
