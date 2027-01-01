@@ -5,12 +5,6 @@ output: html_notebook
 
 # R Notebook - Explanation of Old Syntax
 
-Cleans the current R environment before beginning
-
-```{r}
-rm(list = ls())
-```
-
 Reads data from GitHub and assigns it to FileName variable
 
 ```{r}
@@ -20,7 +14,6 @@ FileName="https://raw.githubusercontent.com/Strate601/Homework1/main/FSI-2023-DO
 Installs and enables 'rio' package
 
 ```{r}
-install.packages('rio')
 library(rio)
 ```
 
